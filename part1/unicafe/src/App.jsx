@@ -31,6 +31,8 @@ const App = () => {
   const [neutral, setNeutral] = useState(0)
   const [bad, setBad] = useState(0)
 
+  const all = good + neutral + bad
+
   return (
     <div>
       <h1>Give feedback</h1>
@@ -47,11 +49,10 @@ const App = () => {
         Bad
       </button>
 
-      <Statistics
-        good={good}
-        neutral={neutral}
-        bad={bad}
-      />
+      {all === 0
+        ? <p>No feedback given</p>
+        : <Statistics good={good} neutral={neutral} bad={bad} />
+      }
     </div>
   )
 }
