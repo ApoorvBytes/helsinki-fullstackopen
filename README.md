@@ -22,9 +22,9 @@ GitHub: ApoorvBytes
 
 | Part | Topic | Status |
 |---|---|---|
-| Part 0 | Fundamentals of Web Apps | Not Started |
-| Part 1 | Introduction to React | Not Started |
-| Part 2 | Communicating with Server | Not Started |
+| Part 0 | Fundamentals of Web Apps | Completed |
+| Part 1 | Introduction to React | Completed |
+| Part 2 | Communicating with Server | Started |
 | Part 3 | Programming a Server with NodeJS | Not Started |
 | Part 4 | Testing Express Servers | Not Started |
 | Part 5 | Testing React Applications | Not Started |
