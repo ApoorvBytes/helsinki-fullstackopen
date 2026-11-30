@@ -1,5 +1,6 @@
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import axios from 'axios'
 
 // Component 1: Search filter
 const Filter = ({ searchName, handleSearchChange }) => {
@@ -43,12 +44,12 @@ const PersonForm = ({
   )
 }
 
-// Component 3: Displays the phonebook entries
+// Component 3: Displays phonebook entries
 const Persons = ({ persons }) => {
   return (
     <div>
       {persons.map(person =>
-        <div key={person.name}>
+        <div key={person.id}>
           {person.name} {person.number}
         </div>
       )}
@@ -56,15 +57,21 @@ const Persons = ({ persons }) => {
   )
 }
 
-// Root component: owns all state and event handlers
+// Root component
 const App = () => {
-  const [persons, setPersons] = useState([
-    { name: 'Arto Hellas', number: '' }
-  ])
-
+  const [persons, setPersons] = useState([])
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [searchName, setSearchName] = useState('')
+
+  // Fetch initial data from the server
+  useEffect(() => {
+    axios
+      .get('http://localhost:3001/persons')
+      .then(response => {
+        setPersons(response.data)
+      })
+  }, [])
 
   const handleNameChange = (event) => {
     setNewName(event.target.value)
