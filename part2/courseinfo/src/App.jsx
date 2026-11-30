@@ -23,11 +23,27 @@ const Content = ({ parts }) => {
   )
 }
 
+// Component to calculate and display total exercises
+const Total = ({ parts }) => {
+  let total = 0
+
+  parts.forEach(part => {
+    total += part.exercises
+  })
+
+  return (
+    <p>
+      <strong>Number of exercises {total}</strong>
+    </p>
+  )
+}
+
 const Course = ({ course }) => {
   return (
     <div>
       <Header course={course} />
       <Content parts={course.parts} />
+      <Total parts={course.parts} />
     </div>
   )
 }
