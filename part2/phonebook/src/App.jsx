@@ -1,6 +1,6 @@
 
 import { useState, useEffect } from 'react'
-import axios from 'axios'
+import personsService from './services/persons'
 
 // Component 1: Search filter
 const Filter = ({ searchName, handleSearchChange }) => {
@@ -64,10 +64,10 @@ const App = () => {
   const [newNumber, setNewNumber] = useState('')
   const [searchName, setSearchName] = useState('')
 
-  // Fetch initial data from the server
+  // Fetch initial data using the service module
   useEffect(() => {
-    axios
-      .get('http://localhost:3001/persons')
+    personsService
+      .getAll()
       .then(response => {
         setPersons(response.data)
       })
@@ -85,33 +85,32 @@ const App = () => {
     setSearchName(event.target.value)
   }
 
- 
-const addPerson = (event) => {
-  event.preventDefault()
+  // Add a new person using the service module
+  const addPerson = (event) => {
+    event.preventDefault()
 
-  const alreadyExists = persons.some(
-    person => person.name === newName
-  )
+    const alreadyExists = persons.some(
+      person => person.name === newName
+    )
 
-  if (alreadyExists) {
-    alert(`${newName} is already added to phonebook`)
-    return
+    if (alreadyExists) {
+      alert(`${newName} is already added to phonebook`)
+      return
+    }
+
+    const personObject = {
+      name: newName,
+      number: newNumber
+    }
+
+    personsService
+      .create(personObject)
+      .then(response => {
+        setPersons(persons.concat(response.data))
+        setNewName('')
+        setNewNumber('')
+      })
   }
-
-  const personObject = {
-    name: newName,
-    number: newNumber
-  }
-
-  axios
-    .post('http://localhost:3001/persons', personObject)
-    .then(response => {
-      setPersons(persons.concat(response.data))
-      setNewName('')
-      setNewNumber('')
-    })
-}
-
 
   const personsToShow = persons.filter(person =>
     person.name.toLowerCase().includes(searchName.toLowerCase())
