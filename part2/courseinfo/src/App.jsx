@@ -25,11 +25,10 @@ const Content = ({ parts }) => {
 
 // Component to calculate and display total exercises
 const Total = ({ parts }) => {
-  let total = 0
-
-  parts.forEach(part => {
-    total += part.exercises
-  })
+  const total = parts.reduce(
+    (sum, part) => sum + part.exercises,
+    0
+  )
 
   return (
     <p>
