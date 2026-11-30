@@ -131,3 +131,23 @@ code {
   padding: 10px;
   margin-bottom: 10px;
 }
+
+.success {
+  color: green;
+  background: lightgrey;
+  border: 2px solid green;
+  border-radius: 5px;
+  padding: 10px;
+  margin-bottom: 10px;
+  font-size: 18px;
+}
+
+.error {
+  color: red;
+  background: lightgrey;
+  border: 2px solid red;
+  border-radius: 5px;
+  padding: 10px;
+  margin-bottom: 10px;
+  font-size: 18px;
+}

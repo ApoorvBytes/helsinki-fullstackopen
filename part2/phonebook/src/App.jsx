@@ -69,6 +69,7 @@ const App = () => {
   const [newNumber, setNewNumber] = useState('')
   const [searchName, setSearchName] = useState('')
   const [successMessage, setSuccessMessage] = useState(null)
+  const [errorMessage, setErrorMessage] = useState(null)
 
   // Fetch contacts from backend
   useEffect(() => {
@@ -79,12 +80,23 @@ const App = () => {
       })
   }, [])
 
-  // Show notification for 5 seconds
+  // Show success notification for 5 seconds
   const showNotification = (message) => {
     setSuccessMessage(message)
+    setErrorMessage(null)
 
     setTimeout(() => {
       setSuccessMessage(null)
+    }, 5000)
+  }
+
+  // Show error notification for 5 seconds
+  const showError = (message) => {
+    setErrorMessage(message)
+    setSuccessMessage(null)
+
+    setTimeout(() => {
+      setErrorMessage(null)
     }, 5000)
   }
 
@@ -135,6 +147,17 @@ const App = () => {
 
             showNotification(
               `${newName}'s number updated`
+            )
+          })
+          .catch(error => {
+            showError(
+              `${existingPerson.name} was already deleted from the server`
+            )
+
+            setPersons(currentPersons =>
+              currentPersons.filter(
+                person => person.id !== existingPerson.id
+              )
             )
           })
       }
@@ -193,7 +216,15 @@ const App = () => {
     <div>
       <h2>Phonebook</h2>
 
-      <Notification message={successMessage} />
+      <Notification
+        message={successMessage}
+        type="success"
+      />
+
+      <Notification
+        message={errorMessage}
+        type="error"
+      />
 
       <Filter
         searchName={searchName}
