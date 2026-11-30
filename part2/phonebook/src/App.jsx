@@ -1,6 +1,62 @@
 
 import { useState } from 'react'
 
+// Component 1: Search filter
+const Filter = ({ searchName, handleSearchChange }) => {
+  return (
+    <div>
+      Filter shown with:
+      <input
+        value={searchName}
+        onChange={handleSearchChange}
+      />
+    </div>
+  )
+}
+
+// Component 2: Form for adding a person
+const PersonForm = ({
+  addPerson,
+  newName,
+  handleNameChange,
+  newNumber,
+  handleNumberChange
+}) => {
+  return (
+    <form onSubmit={addPerson}>
+      <div>
+        name: <input
+          value={newName}
+          onChange={handleNameChange}
+        />
+      </div>
+      <div>
+        number: <input
+          value={newNumber}
+          onChange={handleNumberChange}
+        />
+      </div>
+      <div>
+        <button type="submit">add</button>
+      </div>
+    </form>
+  )
+}
+
+// Component 3: Displays the phonebook entries
+const Persons = ({ persons }) => {
+  return (
+    <div>
+      {persons.map(person =>
+        <div key={person.name}>
+          {person.name} {person.number}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// Root component: owns all state and event handlers
 const App = () => {
   const [persons, setPersons] = useState([
     { name: 'Arto Hellas', number: '' }
@@ -52,43 +108,24 @@ const App = () => {
     <div>
       <h2>Phonebook</h2>
 
-      <div>
-        Filter shown with:
-        <input
-          value={searchName}
-          onChange={handleSearchChange}
-        />
-      </div>
+      <Filter
+        searchName={searchName}
+        handleSearchChange={handleSearchChange}
+      />
 
       <h3>Add a new</h3>
 
-      <form onSubmit={addPerson}>
-        <div>
-          name: <input
-            value={newName}
-            onChange={handleNameChange}
-          />
-        </div>
+      <PersonForm
+        addPerson={addPerson}
+        newName={newName}
+        handleNameChange={handleNameChange}
+        newNumber={newNumber}
+        handleNumberChange={handleNumberChange}
+      />
 
-        <div>
-          number: <input
-            value={newNumber}
-            onChange={handleNumberChange}
-          />
-        </div>
+      <h3>Numbers</h3>
 
-        <div>
-          <button type="submit">add</button>
-        </div>
-      </form>
-
-      <h2>Numbers</h2>
-
-      {personsToShow.map((person, index) =>
-        <div key={index}>
-          {person.name} {person.number}
-        </div>
-      )}
+      <Persons persons={personsToShow} />
     </div>
   )
 }
