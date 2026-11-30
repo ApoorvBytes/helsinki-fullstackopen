@@ -85,27 +85,33 @@ const App = () => {
     setSearchName(event.target.value)
   }
 
-  const addPerson = (event) => {
-    event.preventDefault()
+ 
+const addPerson = (event) => {
+  event.preventDefault()
 
-    const alreadyExists = persons.some(
-      person => person.name === newName
-    )
+  const alreadyExists = persons.some(
+    person => person.name === newName
+  )
 
-    if (alreadyExists) {
-      alert(`${newName} is already added to phonebook`)
-      return
-    }
-
-    const personObject = {
-      name: newName,
-      number: newNumber
-    }
-
-    setPersons(persons.concat(personObject))
-    setNewName('')
-    setNewNumber('')
+  if (alreadyExists) {
+    alert(`${newName} is already added to phonebook`)
+    return
   }
+
+  const personObject = {
+    name: newName,
+    number: newNumber
+  }
+
+  axios
+    .post('http://localhost:3001/persons', personObject)
+    .then(response => {
+      setPersons(persons.concat(response.data))
+      setNewName('')
+      setNewNumber('')
+    })
+}
+
 
   const personsToShow = persons.filter(person =>
     person.name.toLowerCase().includes(searchName.toLowerCase())
