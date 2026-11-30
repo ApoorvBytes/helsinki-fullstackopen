@@ -2,7 +2,7 @@
 import { useState, useEffect } from 'react'
 import personsService from './services/persons'
 
-// Component 1: Search filter
+// Search filter
 const Filter = ({ searchName, handleSearchChange }) => {
   return (
     <div>
@@ -15,7 +15,7 @@ const Filter = ({ searchName, handleSearchChange }) => {
   )
 }
 
-// Component 2: Form for adding a person
+// Form for adding a person
 const PersonForm = ({
   addPerson,
   newName,
@@ -31,12 +31,14 @@ const PersonForm = ({
           onChange={handleNameChange}
         />
       </div>
+
       <div>
         number: <input
           value={newNumber}
           onChange={handleNumberChange}
         />
       </div>
+
       <div>
         <button type="submit">add</button>
       </div>
@@ -44,27 +46,29 @@ const PersonForm = ({
   )
 }
 
-// Component 3: Displays phonebook entries
-const Persons = ({ persons }) => {
+// Display persons with Delete buttons
+const Persons = ({ persons, deletePerson }) => {
   return (
     <div>
       {persons.map(person =>
         <div key={person.id}>
           {person.name} {person.number}
+          <button onClick={() => deletePerson(person)}>
+            delete
+          </button>
         </div>
       )}
     </div>
   )
 }
 
-// Root component
 const App = () => {
   const [persons, setPersons] = useState([])
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [searchName, setSearchName] = useState('')
 
-  // Fetch initial data using the service module
+  // Fetch initial contacts
   useEffect(() => {
     personsService
       .getAll()
@@ -85,7 +89,7 @@ const App = () => {
     setSearchName(event.target.value)
   }
 
-  // Add a new person using the service module
+  // Add a person
   const addPerson = (event) => {
     event.preventDefault()
 
@@ -112,6 +116,24 @@ const App = () => {
       })
   }
 
+  // Delete a person
+  const deletePerson = (person) => {
+    const confirmed = window.confirm(
+      `Delete ${person.name}?`
+    )
+
+    if (confirmed) {
+      personsService
+        .remove(person.id)
+        .then(() => {
+          setPersons(currentPersons =>
+            currentPersons.filter(p => p.id !== person.id)
+          )
+        })
+    }
+  }
+
+  // Filter contacts
   const personsToShow = persons.filter(person =>
     person.name.toLowerCase().includes(searchName.toLowerCase())
   )
@@ -137,7 +159,10 @@ const App = () => {
 
       <h3>Numbers</h3>
 
-      <Persons persons={personsToShow} />
+      <Persons
+        persons={personsToShow}
+        deletePerson={deletePerson}
+      />
     </div>
   )
 }
