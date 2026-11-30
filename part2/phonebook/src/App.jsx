@@ -1,6 +1,7 @@
 
 import { useState, useEffect } from 'react'
 import personsService from './services/persons'
+import Notification from './components/Notification'
 
 // Search filter
 const Filter = ({ searchName, handleSearchChange }) => {
@@ -67,8 +68,9 @@ const App = () => {
   const [newName, setNewName] = useState('')
   const [newNumber, setNewNumber] = useState('')
   const [searchName, setSearchName] = useState('')
+  const [successMessage, setSuccessMessage] = useState(null)
 
-  // Fetch initial contacts
+  // Fetch contacts from backend
   useEffect(() => {
     personsService
       .getAll()
@@ -76,6 +78,15 @@ const App = () => {
         setPersons(response.data)
       })
   }, [])
+
+  // Show notification for 5 seconds
+  const showNotification = (message) => {
+    setSuccessMessage(message)
+
+    setTimeout(() => {
+      setSuccessMessage(null)
+    }, 5000)
+  }
 
   const handleNameChange = (event) => {
     setNewName(event.target.value)
@@ -89,62 +100,68 @@ const App = () => {
     setSearchName(event.target.value)
   }
 
-  // Add a person
-  
-const addPerson = (event) => {
-  event.preventDefault()
+  // Add or update a person
+  const addPerson = (event) => {
+    event.preventDefault()
 
-  const existingPerson = persons.find(
-    person => person.name === newName
-  )
-
-  if (existingPerson) {
-    const confirmed = window.confirm(
-      `${newName} is already added to phonebook. Replace the old number with a new one?`
+    const existingPerson = persons.find(
+      person => person.name === newName
     )
 
-    if (confirmed) {
-      const changedPerson = {
-        ...existingPerson,
-        number: newNumber
-      }
-
-      personsService
-        .update(existingPerson.id, changedPerson)
-        .then(response => {
-          setPersons(currentPersons =>
-            currentPersons.map(person =>
-              person.id === existingPerson.id
-                ? response.data
-                : person
-            )
-          )
-
-          setNewName('')
-          setNewNumber('')
-        })
-    }
-
-    return
-  }
-
-  const personObject = {
-    name: newName,
-    number: newNumber
-  }
-
-  personsService
-    .create(personObject)
-    .then(response => {
-      setPersons(currentPersons =>
-        currentPersons.concat(response.data)
+    if (existingPerson) {
+      const confirmed = window.confirm(
+        `${newName} is already added to phonebook. Replace the old number with a new one?`
       )
 
-      setNewName('')
-      setNewNumber('')
-    })
-}
+      if (confirmed) {
+        const changedPerson = {
+          ...existingPerson,
+          number: newNumber
+        }
 
+        personsService
+          .update(existingPerson.id, changedPerson)
+          .then(response => {
+            setPersons(currentPersons =>
+              currentPersons.map(person =>
+                person.id === existingPerson.id
+                  ? response.data
+                  : person
+              )
+            )
+
+            setNewName('')
+            setNewNumber('')
+
+            showNotification(
+              `${newName}'s number updated`
+            )
+          })
+      }
+
+      return
+    }
+
+    const personObject = {
+      name: newName,
+      number: newNumber
+    }
+
+    personsService
+      .create(personObject)
+      .then(response => {
+        setPersons(currentPersons =>
+          currentPersons.concat(response.data)
+        )
+
+        setNewName('')
+        setNewNumber('')
+
+        showNotification(
+          `${newName} added to phonebook`
+        )
+      })
+  }
 
   // Delete a person
   const deletePerson = (person) => {
@@ -157,7 +174,9 @@ const addPerson = (event) => {
         .remove(person.id)
         .then(() => {
           setPersons(currentPersons =>
-            currentPersons.filter(p => p.id !== person.id)
+            currentPersons.filter(
+              p => p.id !== person.id
+            )
           )
         })
     }
@@ -165,12 +184,16 @@ const addPerson = (event) => {
 
   // Filter contacts
   const personsToShow = persons.filter(person =>
-    person.name.toLowerCase().includes(searchName.toLowerCase())
+    person.name.toLowerCase().includes(
+      searchName.toLowerCase()
+    )
   )
 
   return (
     <div>
       <h2>Phonebook</h2>
+
+      <Notification message={successMessage} />
 
       <Filter
         searchName={searchName}
