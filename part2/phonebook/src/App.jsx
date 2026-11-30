@@ -90,31 +90,61 @@ const App = () => {
   }
 
   // Add a person
-  const addPerson = (event) => {
-    event.preventDefault()
+  
+const addPerson = (event) => {
+  event.preventDefault()
 
-    const alreadyExists = persons.some(
-      person => person.name === newName
+  const existingPerson = persons.find(
+    person => person.name === newName
+  )
+
+  if (existingPerson) {
+    const confirmed = window.confirm(
+      `${newName} is already added to phonebook. Replace the old number with a new one?`
     )
 
-    if (alreadyExists) {
-      alert(`${newName} is already added to phonebook`)
-      return
+    if (confirmed) {
+      const changedPerson = {
+        ...existingPerson,
+        number: newNumber
+      }
+
+      personsService
+        .update(existingPerson.id, changedPerson)
+        .then(response => {
+          setPersons(currentPersons =>
+            currentPersons.map(person =>
+              person.id === existingPerson.id
+                ? response.data
+                : person
+            )
+          )
+
+          setNewName('')
+          setNewNumber('')
+        })
     }
 
-    const personObject = {
-      name: newName,
-      number: newNumber
-    }
-
-    personsService
-      .create(personObject)
-      .then(response => {
-        setPersons(persons.concat(response.data))
-        setNewName('')
-        setNewNumber('')
-      })
+    return
   }
+
+  const personObject = {
+    name: newName,
+    number: newNumber
+  }
+
+  personsService
+    .create(personObject)
+    .then(response => {
+      setPersons(currentPersons =>
+        currentPersons.concat(response.data)
+      )
+
+      setNewName('')
+      setNewNumber('')
+    })
+}
+
 
   // Delete a person
   const deletePerson = (person) => {
