@@ -2,6 +2,8 @@
 const express = require('express')
 const app = express()
 
+app.use(express.json())
+
 let persons = [
   {
     id: '1',
@@ -48,6 +50,46 @@ app.delete('/api/persons/:id', (request, response) => {
 
   response.status(204).end()
 })
+
+
+
+app.post('/api/persons', (request, response) => {
+  const body = request.body
+
+  if (!body.name || !body.name.trim()) {
+    return response.status(400).json({
+      error: 'name is missing'
+    })
+  }
+
+  if (!body.number || !body.number.trim()) {
+    return response.status(400).json({
+      error: 'number is missing'
+    })
+  }
+
+  const nameExists = persons.some(
+    person => person.name === body.name
+  )
+
+  if (nameExists) {
+    return response.status(400).json({
+      error: 'name must be unique'
+    })
+  }
+
+  const person = {
+    name: body.name,
+    number: body.number,
+    id: String(Math.floor(Math.random() * 1000000))
+  }
+
+  persons = persons.concat(person)
+
+  response.status(201).json(person)
+})
+
+
 
 app.get('/info', (request, response) => {
   const numberOfPersons = persons.length
